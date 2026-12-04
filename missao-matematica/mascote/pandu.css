@@ -1,0 +1,86 @@
+/* PANDU — expressões e animações (só transform/opacity: leve no celular). */
+.pandu { display: block; width: 100%; height: auto; overflow: visible; }
+.pandu .pd-v { display: none; }
+.pandu .pd-all { animation: pd-float 3.4s ease-in-out infinite; }
+.pandu .pd-shadow { transform-origin: 120px 292px; animation: pd-shadow 3.4s ease-in-out infinite; }
+@keyframes pd-float { 50% { transform: translateY(-6px); } }
+@keyframes pd-shadow { 50% { transform: scaleX(.88); opacity: .18; } }
+
+/* partes articuladas */
+.pandu .pd-head { transform-origin: 120px 160px; transition: transform .4s ease; }
+.pandu .pd-arm-l { transform-origin: 80px 172px; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.pandu .pd-arm-r { transform-origin: 160px 172px; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.pandu .pd-ear-l { transform-origin: 72px 72px; animation: pd-ear 7s ease-in-out infinite; }
+.pandu .pd-ear-r { transform-origin: 168px 72px; animation: pd-ear 7s ease-in-out 1.3s infinite reverse; }
+@keyframes pd-ear { 0%, 88%, 100% { transform: none; } 92% { transform: rotate(-9deg); } 96% { transform: rotate(6deg); } }
+.pandu .pd-book { animation: pd-book 3.4s ease-in-out infinite; }
+@keyframes pd-book { 50% { transform: rotate(-8deg) translateY(-2px); } }
+.pandu .pd-eye { transform-box: fill-box; transform-origin: center; animation: pd-blink 5s infinite; }
+@keyframes pd-blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.pandu .pd-look { transition: transform .3s; }
+
+/* expressões padrão (feliz / pensativo / triste usam olhos abertos) */
+.pandu .e-open-l, .pandu .e-open-r { display: inline; }
+
+/* 1. FELIZ — acena */
+.pandu[data-mood="happy"] .m-smile { display: inline; }
+.pandu[data-mood="happy"] .pd-arm-l { animation: pd-wave 1.3s ease-in-out infinite; }
+@keyframes pd-wave { 0%, 100% { transform: rotate(108deg); } 50% { transform: rotate(128deg); } }
+
+/* 2. PENSATIVO — mão no queixo, olha para cima */
+.pandu[data-mood="think"] .m-hmm, .pandu[data-mood="think"] .b-think, .pandu[data-mood="think"] .fx-q { display: inline; }
+.pandu[data-mood="think"] .pd-arm-l { transform: rotate(-100deg); }
+.pandu[data-mood="think"] .pd-head { transform: rotate(-5deg); }
+.pandu[data-mood="think"] .pd-look { transform: translate(3px, -4px); }
+.pandu[data-mood="think"] .fx-q { animation: pd-bob 1.6s ease-in-out infinite; }
+
+/* 3. COMEMORANDO — pula com braços e livro para cima */
+.pandu[data-mood="cheer"] .e-open-l, .pandu[data-mood="cheer"] .e-open-r { display: none; }
+.pandu[data-mood="cheer"] .e-arc-l, .pandu[data-mood="cheer"] .e-arc-r, .pandu[data-mood="cheer"] .m-big, .pandu[data-mood="cheer"] .fx-spark { display: inline; }
+.pandu[data-mood="cheer"] .pd-arm-l { transform: rotate(122deg); }
+.pandu[data-mood="cheer"] .pd-arm-r { transform: rotate(-96deg); }
+.pandu[data-mood="cheer"] .pd-all { animation: pd-jump .6s ease-out 2, pd-float 3.4s ease-in-out 1.2s infinite; }
+.pandu[data-mood="cheer"] .fx-spark { animation: pd-twinkle .8s ease-in-out infinite; }
+@keyframes pd-jump { 40% { transform: translateY(-26px); } 70% { transform: translateY(2px); } }
+
+/* 4. TRISTE (suave) — orelhas baixas, cabeça inclinada, sem frustração */
+.pandu[data-mood="sad"] .m-soft, .pandu[data-mood="sad"] .b-sad { display: inline; }
+.pandu[data-mood="sad"] .pd-head { transform: rotate(5deg); animation: pd-sway 3s ease-in-out infinite; }
+.pandu[data-mood="sad"] .pd-ear-l { animation: none; transform: rotate(-12deg); }
+.pandu[data-mood="sad"] .pd-ear-r { animation: none; transform: rotate(12deg); }
+.pandu[data-mood="sad"] .pd-look { transform: translateY(3px); }
+@keyframes pd-sway { 50% { transform: rotate(-3deg); } }
+
+/* 5. INCENTIVANDO — joinha, piscadinha e balança a cabeça */
+.pandu[data-mood="encourage"] .e-open-l { display: none; }
+.pandu[data-mood="encourage"] .e-arc-l, .pandu[data-mood="encourage"] .m-smile, .pandu[data-mood="encourage"] .pd-thumb { display: inline; }
+.pandu[data-mood="encourage"] .pd-arm-l { transform: rotate(95deg); }
+.pandu[data-mood="encourage"] .pd-head { animation: pd-nod 1.2s ease-in-out 3; }
+@keyframes pd-nod { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+
+/* 6. SURPRESO — olhos arregalados, orelhas em pé */
+.pandu[data-mood="surprised"] .e-open-l, .pandu[data-mood="surprised"] .e-open-r { display: none; }
+.pandu[data-mood="surprised"] .e-wide, .pandu[data-mood="surprised"] .m-o, .pandu[data-mood="surprised"] .b-up, .pandu[data-mood="surprised"] .fx-spark { display: inline; }
+.pandu[data-mood="surprised"] .pd-arm-l { transform: rotate(70deg); }
+.pandu[data-mood="surprised"] .pd-ear-l, .pandu[data-mood="surprised"] .pd-ear-r { animation: none; transform: scale(1.1) translateY(-4px); }
+.pandu[data-mood="surprised"] .pd-all { animation: pd-jump .45s ease-out 1, pd-float 3.4s ease-in-out .5s infinite; }
+
+/* 7. DORMINDO — pausa */
+.pandu[data-mood="sleep"] .e-open-l, .pandu[data-mood="sleep"] .e-open-r { display: none; }
+.pandu[data-mood="sleep"] .e-closed, .pandu[data-mood="sleep"] .m-sleep, .pandu[data-mood="sleep"] .fx-z { display: inline; }
+.pandu[data-mood="sleep"] .pd-head { transform: rotate(9deg); }
+.pandu[data-mood="sleep"] .pd-all { animation: pd-breathe 3.6s ease-in-out infinite; transform-origin: 120px 290px; }
+.pandu[data-mood="sleep"] .z1 { animation: pd-z 2.4s ease-in-out infinite; }
+.pandu[data-mood="sleep"] .z2 { animation: pd-z 2.4s ease-in-out 1.2s infinite; }
+@keyframes pd-breathe { 50% { transform: scale(1.02, .98); } }
+@keyframes pd-z { 0% { opacity: 0; transform: translateY(10px); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes pd-bob { 50% { transform: translateY(-5px); } }
+@keyframes pd-twinkle { 50% { opacity: .35; } }
+
+/* reação ao toque */
+.pandu.poke .pd-all { animation: pd-jump .5s ease-out 1; }
+
+/* Arte oficial (tela inicial) */
+.pandu-hero { position: relative; width: clamp(220px, 34vw, 340px); aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer; }
+.pandu-hero img { width: 100%; height: 100%; object-fit: cover; border-radius: 36px; box-shadow: 0 0 0 5px rgba(255, 255, 255, .12), 0 24px 50px rgba(0, 0, 0, .45); animation: pd-float 4s ease-in-out infinite; }
+.pandu-hero.poke img { animation: pd-jump .5s ease-out 1; }

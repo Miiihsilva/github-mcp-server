@@ -28,7 +28,7 @@
   function go(target) {
     MM.Sound.play('click');
     if (target === 'play') return S.current() ? openGroups() : openPlayers();
-    if (target === 'howto') return MM.UI.show('howto');
+    if (target === 'howto') { MM.Sound.speak('Eu sou o Pandu e vou com você em cada missão. Escolha sua idade, viaje pelo mapa e responda os desafios. Se precisar, toque na lâmpada que eu te dou uma dica!'); return MM.UI.show('howto'); }
     if (target === 'achievements') return openAchievements();
     if (target === 'hangar') return openHangar();
     if (target === 'ranking') return openRanking();
@@ -95,7 +95,7 @@
   $('#npName').addEventListener('input', () => { $('#npErr').hidden = true; });
 
   /* ---------- faixas etárias ---------- */
-  function openGroups() { renderGroups(); delete document.body.dataset.group; MM.UI.show('groups'); }
+  function openGroups() { renderGroups(); delete document.body.dataset.group; MM.UI.show('groups'); MM.Sound.speak('Quantos anos você tem? Escolha sua tripulação!'); }
   function renderGroups() {
     const p = S.current();
     $('#groupList').innerHTML = Q.GROUPS.map((g, i) => {
@@ -107,6 +107,10 @@
         '<span class="g-ages">' + g.ages + '</span><span class="g-name">' + g.name + '</span><span class="g-blurb">' + g.blurb + '</span>' +
         '<span class="g-prog">' + icon('star') + st + ' / ' + max + (tier ? '<span class="g-tro">' + A.trophy(tier) + '</span>' : '') + '</span></button>';
     }).join('');
+    $$('#groupList .gcard').forEach(b => ['mouseenter', 'focus'].forEach(ev => b.addEventListener(ev, () => {
+      const g = groupById(b.dataset.id);
+      $('#grpSay').textContent = g.name + ' (' + g.ages + '): ' + g.blurb;
+    })));
     $$('#groupList .gcard').forEach(b => b.addEventListener('click', () => {
       MM.Sound.play('click');
       const pl = S.current(); pl.group = b.dataset.id; S.save();
@@ -117,6 +121,7 @@
   /* ---------- mapa ---------- */
   function openMap(gid) {
     renderMap(gid);
+    setTimeout(() => { const t = $('#mapHead .pd-say'); if (t && MM.UI.current === 'map') MM.Sound.speak(t.textContent); }, 300);
     MM.UI.show('map', { title: groupById(gid).name, replace: MM.UI.current === 'result' || MM.UI.current === 'game' });
   }
   function renderMap(gid) {
@@ -124,8 +129,10 @@
     document.body.dataset.group = gid;
     const st = R.totalStars(p, gid), max = g.missions.length * 3, tier = R.trophyTier(p, g);
     const nextIdx = g.missions.findIndex(m => !(p.missions[m.id] && p.missions[m.id].done));
-    $('#mapHead').innerHTML = '<div><p class="mh-ages">' + g.ages + '</p><h2 class="h2">' + g.name + '</h2>' +
-      '<p class="sub">' + (nextIdx === -1 ? 'Todas as missões concluídas! Busque 3 estrelas em cada uma.' : 'Toque no planeta brilhante para começar.') + '</p></div>' +
+    const say = nextIdx === -1 ? 'Você concluiu todas as missões! ' + MM.Pandu.say('finish') + ' Que tal buscar 3 estrelas em cada uma?'
+      : 'Próxima missão: ' + g.missions[nextIdx].name + ', sobre ' + g.missions[nextIdx].topic.toLowerCase() + '. Toque no planeta brilhante para começar!';
+    $('#mapHead').innerHTML = '<div class="pd-host"><div class="pd-mini">' + A.mascot(nextIdx === -1 ? 'cheer' : 'happy') + '</div><div><p class="mh-ages">' + g.ages + '</p><h2 class="h2">' + g.name + '</h2>' +
+      '<p class="bubble pd-say">' + esc(say) + '</p></div></div>' +
       '<div class="mh-side"><span class="pill">' + icon('star') + st + ' / ' + max + '</span>' + A.trophy(tier || 'none', 'mh-tro') +
       '<button class="btn btn-small btn-ghost" id="mapSwitch">' + icon('user') + 'Trocar idade</button></div>';
     $('#mapSwitch').onclick = () => { MM.Sound.play('click'); openGroups(); };
@@ -171,6 +178,8 @@
       ['bolt', acc + '%', 'precisão'], ['map', R.missionsDone(p) + ' / ' + allM, 'missões concluídas'], ['flame', p.bestStreak, 'maior sequência'], ['medal', p.medals.length + ' / ' + R.MEDALS.length, 'medalhas'],
     ];
     $('#achBox').innerHTML =
+      '<div class="pd-host"><div class="pd-mini">' + A.mascot(p.medals.length ? 'cheer' : 'encourage') + '</div><p class="bubble pd-say">' +
+      esc(p.medals.length ? 'Uau, ' + p.name + '! Você já tem ' + p.medals.length + (p.medals.length === 1 ? ' medalha' : ' medalhas') + ' e ' + R.totalStars(p) + ' estrelas. Estou muito orgulhoso!' : 'Ainda sem medalhas? Sem problemas! Cada missão te deixa mais perto da primeira.') + '</p></div>' +
       '<div class="ach-head">' + A.avatar(p.avatar) + '<div><h2 class="h2">' + esc(p.name) + '</h2><p class="sub">' +
       (p.group ? 'Tripulação: ' + esc(groupById(p.group).name) + ' (' + groupById(p.group).ages + ')' : 'Escolha uma faixa de idade para começar') + '</p></div></div>' +
       '<div class="stat-grid">' + stats.map(s => '<div class="rs">' + icon(s[0]) + '<b>' + s[1] + '</b><span>' + s[2] + '</span></div>').join('') + '</div>' +
@@ -241,7 +250,7 @@
   /* ---------- configurações ---------- */
   const TOGGLES = [
     ['sound', 'Sons', 'Efeitos de acerto, moedas e conquistas.'],
-    ['voice', 'Ler perguntas em voz alta', 'O Pi lê as perguntas (ótimo para quem ainda está aprendendo a ler).'],
+    ['voice', 'Narração do Pandu', 'O Pandu narra perguntas, dicas e reações em português.'],
     ['timer', 'Cronômetro', 'Tempo para cada desafio, com bônus de rapidez. Desligado = sem limite de tempo.'],
     ['autoNext', 'Avançar sozinho', 'Passa para o próximo desafio depois do feedback.'],
     ['calm', 'Modo calmo', 'Menos animações e movimentos na tela.'],
@@ -284,7 +293,15 @@
 
   /* ---------- inicialização ---------- */
   function init() {
-    $('#homePi').innerHTML = A.mascot('happy', 'wave');
+    $('#grpPandu').innerHTML = A.mascot('happy');
+    $('#howPandu').innerHTML = A.mascot('encourage');
+    let greeted = false;
+    $('#homePandu').addEventListener('click', () => {
+      const line = greeted ? MM.Pandu.say('tap') : $('#homeBubble').textContent;
+      greeted = true;
+      $('#homeBubble').textContent = line; MM.Sound.speak(line); MM.Sound.play('click');
+      const h = $('#homePandu'); h.classList.remove('poke'); void h.offsetWidth; h.classList.add('poke');
+    });
     $('#decoA').innerHTML = A.planet('#ffb4a2', '#e5487c', true, '', 'decoA');
     $('#decoB').innerHTML = A.planet('#9be7ff', '#3a5bd9', false, '', 'decoB');
     $$('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
@@ -295,7 +312,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && !MM.UI.modalOpen() && MM.UI.current !== 'home') back(); });
     refreshSoundBtn(); refreshChip(); applyCalm();
     const p = S.current();
-    if (p) $('#homeBubble').textContent = 'Oi, ' + p.name + '! Que bom te ver de novo. Pronto para a próxima missão?';
+    if (p) $('#homeBubble').textContent = 'Olá, ' + p.name + '! Que bom te ver de novo. Vamos aprender matemática juntos?';
     MM.UI.show('home', { noHistory: true, noFocus: true });
   }
 

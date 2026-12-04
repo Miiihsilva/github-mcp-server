@@ -18,8 +18,12 @@
   const settings = () => MM.Store.settings();
   const save = () => MM.Store.save();
 
-  function setPi(mood, msg) {
+  let tIdle = null;
+  /** Atualiza o Pandu (humor + fala) e narra a fala em português. */
+  function setPi(mood, msg, speak) {
+    if (mood === 'calm') mood = 'sad';
     const el = $('#gPi svg');
+    if (speak && msg) MM.Sound.speak(msg);
     if (el) { el.dataset.mood = mood; el.classList.remove('bounce'); requestAnimationFrame(() => el.classList.add('bounce')); }
     if (msg !== undefined) $('#gBubble').textContent = msg;
   }
@@ -40,6 +44,7 @@
     R.checkMedals(p).forEach(x => { st.newMedals.push(x); setTimeout(() => MM.UI.medalToast(x), 600); }); save();
     document.body.dataset.group = g.id;
     $('#gPi').innerHTML = MM.Art.mascot('happy');
+    $('#gPi').onclick = () => { if (st && !st.answered) { setPi('encourage', 'Estou aqui com você! ' + st.qs[st.i].tip.replace(/<[^>]+>/g, ' '), false); armIdle(); } };
     $('#gMission').textContent = m.name;
     MM.UI.show('game', { title: m.name, noFocus: true });
     renderQuestion();
@@ -49,6 +54,7 @@
   function renderQuestion() {
     const q = st.qs[st.i];
     st.answered = false; st.typed = ''; st.qHints = 0;
+    $('#gHint').classList.remove('nudge');
     $('#gFeedback').hidden = true;
     $('#gFeedback').classList.remove('on', 'ok', 'bad');
     $('#gPrompt').textContent = q.prompt;
@@ -88,8 +94,10 @@
     $('#gCount').textContent = (st.i + 1) + ' de ' + n;
     updateHud();
     $('#gSpeak').hidden = !MM.Sound.canSpeak();
-    setPi('think', st.i === 0 ? 'Vamos lá! Desafio 1 de ' + n + '.' : pickLine());
-    if (st.g.id === 'g1') setTimeout(() => speakQ(), 350);
+    const intro = st.i === 0 ? 'Missão ' + st.m.name + ': ' + st.m.topic.toLowerCase() + '. Vamos lá! São ' + n + ' desafios.' : pickLine();
+    setPi('think', intro);
+    setTimeout(() => { if (st && st.i === 0) MM.Sound.speak(intro + ' ' + qText()); else speakQ(); }, 350);
+    armIdle();
 
     if (st.timerOn) startTimer(); else $('#gTimer').hidden = true;
     $('#gPrompt').focus({ preventScroll: true });
@@ -101,9 +109,23 @@
     if (st.streak >= 3) return 'Você está em sequência: ' + st.streak + ' acertos!';
     return MM.U.pick(['Pense com calma.', 'Você consegue!', 'Leia com atenção.', 'Mais um desafio!', 'Faltam ' + left + ' desafios.']);
   }
-  function speakQ() {
+  function qText() {
     const q = st && st.qs[st.i];
-    if (q) MM.Sound.speak(q.speak || q.prompt + ' ' + (q.expr || q.eq || ''));
+    if (!q) return '';
+    const vis = q.speak ? '' : (q.expr || q.eq || (q.visual && /seq|bigline/.test(q.visual) ? q.visual.replace(/<span class="cell q">\?<\/span>/g, ' quanto? ').replace(/<[^>]+>/g, ' ') : ''));
+    return (q.speak || q.prompt) + ' ' + vis;
+  }
+  function speakQ() { const t = qText(); if (t) MM.Sound.speak(t); }
+  /** Se a criança ficar parada: o Pandu incentiva (20 s) e depois cochila (50 s). */
+  function armIdle() {
+    clearTimeout(tIdle);
+    if (!st || st.answered) return;
+    tIdle = setTimeout(() => {
+      if (!st || st.answered || MM.UI.current !== 'game') return;
+      setPi('encourage', MM.Pandu.say('idle'), true);
+      $('#gHint').classList.add('nudge');
+      tIdle = setTimeout(() => { if (st && !st.answered && !st.timerOn) setPi('sleep', MM.Pandu.say('sleep')); }, 30000);
+    }, 20000);
   }
 
   function updateHud() {
@@ -121,12 +143,12 @@
   /* ---------- teclado numérico ---------- */
   function press(k) {
     if (st.answered) return;
-    MM.Sound.play('click');
+    MM.Sound.play('click'); armIdle();
     if (k === 'ok') return confirmTyped();
     if (k === 'b') st.typed = st.typed.slice(0, -1);
     else if (k === 'c') st.typed = '';
     else if (k === '-') st.typed = st.typed.startsWith('-') ? st.typed.slice(1) : '-' + st.typed;
-    else if (st.typed.replace('-', '').length < 6) st.typed = (st.typed === '0' ? '' : st.typed === '-0' ? '-' : st.typed) + k;
+    else if (st.typed.replace('-', '').length < 6)  st.typed = (st.typed === '0' ? '' : st.typed === '-0' ? '-' : st.typed) + k;
     updateTyped();
   }
   function updateTyped() {
@@ -137,7 +159,7 @@
   }
   function confirmTyped() {
     if (!st.typed || st.typed === '-') {
-      setPi('think', 'Digite um número primeiro!');
+      setPi('think', 'Digite um número primeiro!', true);
       const d = $('.display'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
       return;
     }
@@ -154,6 +176,7 @@
   function answer(v, btn) {
     if (!st || st.answered) return;
     st.answered = true;
+    clearTimeout(tIdle); $('#gHint').classList.remove('nudge');
     stopTimer();
     MM.Sound.stopSpeech();
     const q = st.qs[st.i], p = player();
@@ -179,14 +202,18 @@
       p.points += pts; p.coins += coins; p.correct++;
       p.bestStreak = Math.max(p.bestStreak, st.streak);
       MM.Sound.play('correct'); setTimeout(() => MM.Sound.play('coin'), 260);
-      setPi('cheer', R.praise(st.streak));
+      const line = MM.Pandu.say('correct');
+      setPi('cheer', line);
+      setTimeout(() => MM.Sound.speak(line), 500);
       reward = '<span>' + icon('star') + '+' + pts + ' pontos</span><span>' + icon('coin') + '+' + coins + (coins > 1 ? ' moedas' : ' moeda') + '</span>' +
         (bonus ? '<span class="bonus">' + icon('flame') + 'bônus de sequência</span>' : '') + (speed ? '<span class="bonus">' + icon('clock') + 'rapidez</span>' : '');
     } else {
       st.wrong++; st.streak = 0; st.lives--;
       p.wrong++;
       MM.Sound.play('wrong');
-      setPi('calm', st.lives > 0 ? 'Você ainda tem ' + st.lives + (st.lives === 1 ? ' vida' : ' vidas') + '. Bora!' : 'Tudo bem, vamos aprender com isso!');
+      setPi('sad', st.lives > 0 ? MM.Pandu.say('wrong') : MM.Pandu.say('retry'));
+      const shown = q.prefix === 'R$' ? q.answer + ' reais' : q.answer + (q.unit ? ' ' + q.unit : '');
+      setTimeout(() => MM.Sound.speak($('#gBubble').textContent + ' A resposta certa é ' + (q.layout === 'pics' ? 'o grupo com ' + q.answer : shown) + '. ' + q.explain), 400);
     }
     updateHud();
     st.newMedals.push(...R.checkMedals(p).map(m => (MM.UI.medalToast(m), m)));
@@ -241,7 +268,9 @@
       const b = MM.U.pick(wrongs);
       b.classList.add('gone'); b.disabled = true;
     }
-    setPi('think', tipOpen ? 'Tirei mais uma opção errada!' : 'Olha a dica que eu trouxe!');
+    setPi('encourage', tipOpen ? 'Tirei mais uma opção errada!' : MM.Pandu.say('hint'));
+    MM.Sound.speak((tipOpen ? 'Tirei mais uma opção errada! ' : MM.Pandu.say('hint') + ' ') + q.tip);
+    armIdle();
     updateHud();
   }
 
@@ -265,7 +294,7 @@
     $('#gTimer').classList.toggle('low', st.left <= 10);
   }
   function stopTimer() { clearInterval(tTimer); tTimer = null; }
-  function clearTimers() { stopTimer(); clearTimeout(tAuto); tAuto = null; }
+  function clearTimers() { stopTimer(); clearTimeout(tAuto); tAuto = null; clearTimeout(tIdle); }
 
   /* ---------- fim da missão ---------- */
   function finish(done) {
@@ -325,6 +354,12 @@
     st = null;
     MM.UI.show('result', { replace: true });
     if (done) { MM.Sound.play('win'); if (stars >= 2) MM.UI.confetti(); }
+    const resMsg = (done ? 'Missão cumprida! ' : '') + R.resultMessage(done, acc) + ' Você fez ' + stars + (stars === 1 ? ' estrela.' : ' estrelas.');
+    setTimeout(() => MM.Sound.speak(resMsg), 600);
+    if (firstClear && nextM) setTimeout(() => {
+      const pd = $('.res-pi svg');
+      if (pd && MM.UI.current === 'result') { pd.dataset.mood = 'surprised'; MM.UI.toast(MM.Art.mascot('surprised', 'mini') + '<div><small>Pandu</small><b>' + esc(MM.Pandu.say('unlock')) + '</b></div>'); MM.Sound.speak(MM.Pandu.say('unlock') + ' ' + nextM.name + ' foi liberada!'); }
+    }, 4200);
     MM.App.refreshChip();
   }
   const stat = (ic, v, l) => '<div class="rs">' + icon(ic) + '<b>' + v + '</b><span>' + esc(l) + '</span></div>';

@@ -6,35 +6,8 @@
   'use strict';
   const MM = (root.MM = root.MM || {});
 
-  /** Pi, o robozinho astronauta que acompanha a criança. `mood`: happy | cheer | think | calm */
-  function mascot(mood, cls) {
-    return `<svg class="pi ${cls || ''}" data-mood="${mood || 'happy'}" viewBox="0 0 200 230" aria-hidden="true">
-  <defs>
-    <linearGradient id="piBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8ff"/></linearGradient>
-    <linearGradient id="piVisor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a8c"/><stop offset="1" stop-color="#121a4a"/></linearGradient>
-  </defs>
-  <ellipse class="pi-shadow" cx="100" cy="220" rx="50" ry="7" fill="#000" opacity=".25"/>
-  <g class="pi-all">
-    <g class="pi-arm pi-arm-l"><path d="M66 150 L36 176" stroke="#c9d8ff" stroke-width="15" stroke-linecap="round"/><circle cx="34" cy="178" r="11" fill="#ffb703"/></g>
-    <g class="pi-arm pi-arm-r"><path d="M134 150 L164 124" stroke="#c9d8ff" stroke-width="15" stroke-linecap="round"/><circle cx="166" cy="121" r="11" fill="#ffb703"/></g>
-    <rect x="76" y="190" width="18" height="24" rx="8" fill="#9fb3ec"/><rect x="106" y="190" width="18" height="24" rx="8" fill="#9fb3ec"/>
-    <rect x="62" y="128" width="76" height="70" rx="28" fill="url(#piBody)"/>
-    <circle cx="100" cy="162" r="17" fill="#ff5d8f"/><text x="100" y="170" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Baloo 2, system-ui">π</text>
-    <line x1="100" y1="44" x2="100" y2="20" stroke="#9fb3ec" stroke-width="5" stroke-linecap="round"/>
-    <circle class="pi-bulb" cx="100" cy="16" r="9" fill="#ffd166"/>
-    <rect x="42" y="40" width="116" height="94" rx="42" fill="url(#piBody)"/>
-    <rect x="34" y="72" width="12" height="30" rx="6" fill="#9fb3ec"/><rect x="154" y="72" width="12" height="30" rx="6" fill="#9fb3ec"/>
-    <rect x="56" y="56" width="88" height="60" rx="28" fill="url(#piVisor)"/>
-    <path d="M66 66 Q80 58 96 60" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <g class="pi-eyes"><ellipse cx="82" cy="84" rx="8" ry="10" fill="#6ff7ff"/><ellipse cx="118" cy="84" rx="8" ry="10" fill="#6ff7ff"/></g>
-    <path class="m m-happy" d="M86 100 Q100 112 114 100" stroke="#6ff7ff" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <path class="m m-cheer" d="M84 98 Q100 118 116 98 Z" fill="#6ff7ff"/>
-    <ellipse class="m m-think" cx="104" cy="104" rx="6" ry="5" fill="#6ff7ff"/>
-    <path class="m m-calm" d="M88 103 Q100 108 112 103" stroke="#6ff7ff" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <circle cx="64" cy="104" r="6" fill="#ff8fab" opacity=".7"/><circle cx="136" cy="104" r="6" fill="#ff8fab" opacity=".7"/>
-  </g>
-</svg>`;
-  }
+  /** Mascote oficial: Pandu (mascote/pandu.js). Humores: happy, think, cheer, sad, encourage, surprised, sleep. */
+  function mascot(mood, cls) { return MM.Pandu.svg(mood === 'calm' ? 'sad' : mood, cls); }
 
   /* ---------- personagens desbloqueáveis ---------- */
   const AVATARS = [

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="mascote/pandu.css">
 </head>
 <body data-screen="home">
 
@@ -82,8 +83,8 @@
       </div>
       <p class="tagline">Aprender matemática pode ser uma aventura!</p>
       <div class="home-stage">
-        <div class="home-pi" id="homePi"></div>
-        <p class="bubble home-bubble" id="homeBubble">Oi! Eu sou o Pi, seu parceiro de missão. Bora explorar o espaço com números?</p>
+        <button class="pandu-hero" id="homePandu" aria-label="Pandu, o mascote. Toque para conversar"><img src="mascote/pandu.webp" width="640" height="640" alt="Pandu, o panda de óculos roxos com moletom M, mochila azul e livro de matemática"></button>
+        <p class="bubble home-bubble" id="homeBubble">Olá, explorador! Eu sou o Pandu. Vamos aprender matemática juntos?</p>
       </div>
       <nav class="home-menu" aria-label="Menu principal">
         <button class="btn btn-xl btn-go" data-go="play"><svg class="ic"><use href="#i-play"/></svg>Jogar</button>
@@ -121,8 +122,8 @@
   <!-- ===== SELEÇÃO DE IDADE ===== -->
   <section class="screen" id="s-groups" aria-label="Escolha sua faixa de idade">
     <div class="wrap">
-      <h2 class="h2">Quantos anos você tem?</h2>
-      <p class="sub">Escolha sua tripulação. Você pode trocar quando quiser.</p>
+      <div class="pd-host"><div class="pd-mini" id="grpPandu"></div><div><h2 class="h2">Quantos anos você tem?</h2>
+      <p class="bubble pd-say" id="grpSay">Escolha sua tripulação! Cada uma tem desafios do seu tamanho. Você pode trocar quando quiser.</p></div></div>
       <div class="groups" id="groupList"></div>
     </div>
   </section>
@@ -189,15 +190,16 @@
   <!-- ===== COMO JOGAR ===== -->
   <section class="screen" id="s-howto" aria-label="Como jogar">
     <div class="wrap narrow">
-      <h2 class="h2">Como jogar</h2>
+      <div class="pd-host"><div class="pd-mini" id="howPandu"></div><div><h2 class="h2">Como jogar</h2>
+      <p class="bubble pd-say">Eu sou o Pandu e vou com você em cada missão. Olha só como funciona!</p></div></div>
       <ol class="steps">
         <li><b>Crie seu jogador.</b> Escolha um apelido e um personagem.</li>
         <li><b>Escolha sua idade.</b> Cada tripulação tem desafios do seu tamanho.</li>
         <li><b>Viaje pelo mapa.</b> Cada planeta é uma missão. Termine uma para liberar a próxima.</li>
         <li><b>Responda os desafios.</b> Toque na resposta certa ou digite o número e toque em <b>Confirmar</b>.</li>
         <li><b>Ganhe recompensas.</b> Cada acerto vale pontos e moedas. Acertos seguidos valem bônus!</li>
-        <li><b>Use dicas.</b> O botão de lâmpada ajuda quando a conta estiver difícil (3 por missão).</li>
-        <li><b>Cuide das vidas.</b> Errou? Tudo bem! O Pi mostra como se faz. Se as vidas acabarem, é só tentar de novo.</li>
+        <li><b>Use dicas.</b> O Pandu traz uma dica pelo botão de lâmpada quando a conta estiver difícil (3 por missão).</li>
+        <li><b>Cuide das vidas.</b> Errou? Tudo bem! O Pandu mostra como se faz. Se as vidas acabarem, é só tentar de novo.</li>
         <li><b>Conquiste estrelas.</b> Acerte 90% para ganhar 3 estrelas, 70% para 2 estrelas.</li>
       </ol>
       <div class="panel tips">
@@ -240,6 +242,7 @@
 <script src="js/util.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/audio.js"></script>
+<script src="mascote/pandu.js"></script>
 <script src="js/art.js"></script>
 <script src="js/questions.js"></script>
 <script src="js/rewards.js"></script>

@@ -605,3 +605,20 @@ body.calm *, body.calm *::before, body.calm *::after { animation: none !importan
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Pandu nas telas ---------- */
+.pd-host { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 18px; }
+.pd-mini { width: 130px; }
+.pd-say { margin-top: 6px; }
+.pd-say::before { left: -7px; top: 50%; margin-top: -9px; }
+.pd-host .h2 { margin-bottom: 4px; }
+.map-head .pd-host { margin: 0; }
+.home-bubble { font-size: 19px; }
+.btn-hint.nudge { animation: pulse 1s ease-in-out infinite; box-shadow: 0 6px 0 var(--bd), 0 0 0 6px rgba(255, 201, 60, .45); }
+.buddy #gPi { cursor: pointer; }
+.toast .pandu.mini { width: 50px; flex: none; }
+@media (max-width: 600px) {
+  .pd-host { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+  .pd-mini { width: 84px; }
+  .pd-say { font-size: 16px; padding: 10px 14px; }
+}

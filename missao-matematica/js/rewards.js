@@ -61,15 +61,15 @@
   }
 
   /* ---------- mensagens ---------- */
-  const PRAISE = ['Incrível!', 'Mandou bem!', 'Você é fera!', 'Uau, que cérebro!', 'Isso aí!', 'Show de bola!', 'Acertou em cheio!', 'Brilhante como uma estrela!', 'Que orgulho!'];
+  const PRAISE = ['ISSO! Você conseguiu!', 'Incrível!', 'Mandou bem!', 'Você é fera!', 'Uau, que cérebro!', 'Isso aí!', 'Show de bola!', 'Acertou em cheio!', 'Brilhante como uma estrela!', 'Que orgulho!'];
   const STREAK = ['Sequência de foguete!', 'Ninguém te segura!', 'Você está voando!'];
-  const KIND = ['Quase! Vamos ver juntos.', 'Tudo bem! Errar faz parte de aprender.', 'Boa tentativa! Olha só como se faz:', 'Sem problemas! Na próxima você consegue.', 'Respira e continua — você está aprendendo!'];
+  const KIND = ['Quase lá! Vamos ver juntos.', 'Tudo bem! Errar faz parte de aprender.', 'Boa tentativa! Olha só como se faz:', 'Sem problemas! Na próxima você consegue.', 'Respira e continua — você está aprendendo!'];
   const TIMEOUT = ['O tempo acabou, sem problemas! Veja a resposta:', 'Tudo bem ir com calma. Veja como se faz:'];
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   function resultMessage(done, acc) {
-    if (!done) return 'Suas energias acabaram, mas você aprendeu muito! Que tal tentar de novo?';
-    if (acc >= 0.9) return 'Missão cumprida com perfeição! Você é um gênio da matemática!';
+    if (!done) return 'As vidas acabaram, mas você aprendeu muito! Vamos tentar de novo? Você consegue!';
+    if (acc >= 0.9) return 'Parabéns! Você é um verdadeiro mestre da matemática!';
     if (acc >= 0.7) return 'Missão cumprida! Você mandou muito bem!';
     return 'Missão cumprida! Cada desafio deixa você mais forte!';
   }

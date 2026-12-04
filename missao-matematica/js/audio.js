@@ -42,7 +42,18 @@
     hint: () => { tone(740, 0, 0.12, 'sine', 0.1); tone(988, 0.08, 0.2, 'sine', 0.1); },
   };
 
+  /** Prepara o texto para ser lido em português (símbolos matemáticos por extenso). */
+  function forSpeech(t) {
+    return String(t).replace(/<[^>]+>/g, ' ')
+      .replace(/R\$\s*(-?\d+)/g, '$1 reais').replace(/(\d+)\s*%/g, '$1 por cento')
+      .replace(/(\d+)\/(\d+)/g, '$1 sobre $2').replace(/x\/(\d+)/g, 'x sobre $1')
+      .replace(/(\d)x\b/g, '$1 xis').replace(/\bx\b/g, 'xis').replace(/m²/g, ' metros quadrados').replace(/²/g, ' ao quadrado')
+      .replace(/\(−/g, '(menos ').replace(/−/g, ' menos ').replace(/×/g, ' vezes ').replace(/÷/g, ' dividido por ')
+      .replace(/\+/g, ' mais ').replace(/=/g, ' igual a ').replace(/\?(?=[^?]*$)/, '?').replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   MM.Sound = {
+    forSpeech,
     play(name) {
       if (!MM.Store.settings().sound) return;
       try { SFX[name] && SFX[name](); } catch (e) { /* som é opcional */ }
@@ -53,7 +64,7 @@
       if (!s.sound || !s.voice || !root.speechSynthesis) return;
       try {
         root.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text.replace(/−/g, ' menos ').replace(/×/g, ' vezes ').replace(/÷/g, ' dividido por ').replace(/\?/g, '?'));
+        const u = new SpeechSynthesisUtterance(forSpeech(text));
         u.lang = 'pt-BR'; u.rate = 0.92; u.pitch = 1.1;
         const v = root.speechSynthesis.getVoices().find(x => /pt(-|_)BR/i.test(x.lang)) || root.speechSynthesis.getVoices().find(x => /^pt/i.test(x.lang));
         if (v) u.voice = v;
