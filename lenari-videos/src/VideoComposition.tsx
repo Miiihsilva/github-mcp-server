@@ -66,8 +66,8 @@ function elementScale(el: NonNullable<SceneT['spec']['element']>): number {
 const CornerLogo: React.FC<{ dark: boolean }> = ({ dark }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: 'absolute', left: CONTENT.left, top: 232, opacity: 0.92 * ramp(f, 0, 6) }}>
-      <Logo height={52} dark={dark} />
+    <div style={{ position: 'absolute', left: CONTENT.left, top: 226, opacity: 0.92 * ramp(f, 0, 6) }}>
+      <Logo height={60} dark={dark} />
     </div>
   );
 };
