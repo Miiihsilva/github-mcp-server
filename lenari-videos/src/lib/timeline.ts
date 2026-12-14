@@ -184,6 +184,9 @@ export function buildTimeline(spec: VideoSpec, timings?: WordTiming[] | null): T
         row.push(timings[k].start);
         p = Math.min(k + 1, timings.length - 1);
       }
+      // O Whisper costuma adiantar palavras curtas depois de pausa ("…e ninguém"):
+      // a 1ª palavra nunca começa mais de 0,3 s antes da 2ª.
+      if (row.length > 1) row[0] = Math.max(row[0], row[1] - 0.3);
       absWordTimes.push(row);
     }
   }
@@ -212,13 +215,14 @@ export function buildTimeline(spec: VideoSpec, timings?: WordTiming[] | null): T
   });
 
   const endFrom = cursor;
-  const endDur = sec(END_CARD);
+  // Cartão final de pelo menos END_CARD s; estica se o vídeo ficaria com menos de 20,5 s.
+  const endDur = Math.max(sec(END_CARD), sec(20.5) - endFrom);
   const total = endFrom + endDur;
 
   const sfx: SfxEvent[] = [];
   scenes.forEach((sc) => {
     if (sc.index > 0) sfx.push({ frame: sc.from - 3, type: 'whoosh' });
-    sc.cues.forEach((c) => c.sfx && sfx.push({ frame: sc.from + c.frame, type: c.sfx }));
+    sc.cues.forEach((c) => c.sfx && c.frame < sc.dur - 2 && sfx.push({ frame: sc.from + c.frame, type: c.sfx }));
   });
   sfx.push({ frame: endFrom - 3, type: 'whoosh' });
   sfx.push({ frame: endFrom + 8, type: 'pop', gain: 1.2 });

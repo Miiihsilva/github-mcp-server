@@ -216,7 +216,7 @@ for (const v of videos) {
   let voice: Float32Array | null = null;
   if (voiceFile) {
     voice = decode(voiceFile);
-    const g = db(-16) / Math.max(1e-6, rms(voice)); // normaliza a voz em ~-16 dBFS RMS
+    const g = db(-18) / Math.max(1e-6, rms(voice)); // normaliza a voz em ~-18 dBFS RMS
     voice = voice.map((x) => x * g);
   }
 
@@ -234,7 +234,7 @@ for (const v of videos) {
 
   // trilha: ~18 dB abaixo da voz quando há narração
   const [mL, mR] = trilha ? trackFromFile(trilha, seconds) : music(seconds, v.bpm, v.musicKey ?? 0);
-  const musicTarget = voice ? db(-16 - 18) : db(-21);
+  const musicTarget = voice ? db(-18 - 18) : db(-21);
   const mg = musicTarget / Math.max(1e-6, rms(mL));
 
   const soft = (x: number) => Math.tanh(x * 1.1) / Math.tanh(1.1);

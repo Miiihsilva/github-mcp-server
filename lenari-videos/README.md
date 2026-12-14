@@ -89,7 +89,8 @@ export default video;
 ## Logo, narração e trilha
 
 - **Logo**: coloque `assets/logo-lenari.png` (PNG transparente). Sem ele, os vídeos usam uma marca provisória em texto. O `npm run render` copia o logo automaticamente.
-- **Narração**: grave cada vídeo e salve como `audio/<id>.m4a` (ex.: `audio/01-postar-sem-estrategia.m4a`). Fale exatamente o texto das cenas, na ordem. Depois:
+- **Narração atual**: os 6 vídeos estão narrados com a voz *Celina* (ElevenLabs, modelo eleven_v4, pt-BR). Os arquivos estão em `audio/<id>.mp3` e os tempos por palavra em `audio/<id>.timings.json`. Para usar outra voz ou a sua, substitua o arquivo e rode `npm run transcribe` e `npm run render`. Se mudar o texto de uma cena, regrave a narração dela também.
+- **Narração própria**: grave cada vídeo e salve como `audio/<id>.m4a` (ex.: `audio/01-postar-sem-estrategia.m4a`). Fale exatamente o texto das cenas, na ordem. Depois:
   ```bash
   pip install faster-whisper
   npm run transcribe   # gera audio/<id>.timings.json com o tempo de cada palavra (Whisper local, pt)

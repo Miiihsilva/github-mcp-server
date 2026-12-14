@@ -10,6 +10,15 @@ Uso:                   python3 scripts/transcribe.py [--model small]
 import argparse
 import json
 import pathlib
+import subprocess
+
+import numpy as np
+
+
+def load_audio(path):
+    """Decodifica com ffmpeg para mono 16 kHz (evita depender da versão do PyAV)."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", default="small", help="tiny | base | small | medium | large-v3")
@@ -27,7 +36,7 @@ try:
     model = WhisperModel(args.model, device="auto", compute_type="int8")
 
     def words_of(path):
-        segments, _ = model.transcribe(str(path), language="pt", word_timestamps=True, vad_filter=True)
+        segments, _ = model.transcribe(load_audio(path), language="pt", word_timestamps=True)
         return [{"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)} for s in segments for w in s.words]
 except ImportError:
     import whisper  # openai-whisper
@@ -35,7 +44,7 @@ except ImportError:
     model = whisper.load_model(args.model)
 
     def words_of(path):
-        r = model.transcribe(str(path), language="pt", word_timestamps=True)
+        r = model.transcribe(load_audio(path), language="pt", word_timestamps=True)
         return [{"word": w["word"].strip(), "start": round(w["start"], 3), "end": round(w["end"], 3)} for s in r["segments"] for w in s["words"]]
 
 for f in files:
