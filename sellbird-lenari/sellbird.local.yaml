@@ -1,0 +1,109 @@
+# Sellbird — configuração da Lenari Studio
+# Copie este arquivo para a pasta do Sellbird (ao lado de sellbird.yaml).
+# Ele tem prioridade sobre o sellbird.yaml.
+# Tudo marcado com PREENCHER precisa de um dado seu antes do primeiro envio.
+
+persona:
+  name: "PREENCHER: seu nome"
+  company: "Lenari Studio"
+  role: "Fundador(a) / Atendimento"
+  email: "PREENCHER: email que vai enviar (ex.: contato@lenaristudio.com)"
+  linkedin: ""
+  tone: "próximo, direto, sem jargão de marketing; fala como dono de agência pequena falando com dono de negócio pequeno"
+
+product:
+  name: "Lenari Studio"
+  description: >-
+    Agência de São Paulo que cuida do marketing de pequenos negócios: gestão de
+    redes sociais (planejamento, posts e vídeos curtos), design, produção de
+    vídeo e tráfego pago. Para donos que postam sem estratégia ou não têm tempo
+    de manter o perfil constante.
+  pricing: "PREENCHER: faixa de preço ou 'sob proposta'"
+  key_benefits:
+    - "Planejamento do mês inteiro de conteúdo, com calendário aprovado antes de postar"
+    - "Constância: o perfil não fica parado quando o dono está ocupado"
+    - "Posts e vídeos curtos feitos para o público local do negócio"
+    - "Tráfego pago para o perfil e o WhatsApp do negócio chegarem a quem está perto"
+  objection_responses:
+    "muito caro": "Entendo. Faz sentido começar pela análise gratuita do perfil: você vê o que dá pra melhorar antes de decidir qualquer coisa."
+    "já tenho alguém": "Ótimo. Se quiser, a análise serve como segunda opinião, sem compromisso."
+    "não tenho interesse": "Sem problema, obrigado por responder. Não vou mais te mandar email."
+    "não tenho tempo": "É justamente a ideia: a gente cuida do planejamento e da produção, você só aprova."
+  offer:
+    primary: "Gestão mensal de redes sociais (PREENCHER: confirmar o pacote principal)"
+    entry: "Análise gratuita do perfil do negócio (PREENCHER: confirmar se é essa a oferta do primeiro email)"
+    goal: "book_call"
+    booking_method: "calendar_link"
+    booking_url: "PREENCHER: link de agendamento (ex.: Calendly) ou lenaristudio.com/links"
+    meeting_duration: "20 minutos"
+    meeting_owner: "PREENCHER: quem faz a reunião"
+
+icp:
+  industries:
+    - "Confeitaria e docerias"
+    - "Restaurantes, lanchonetes e cafeterias"
+    - "Salões de beleza, barbearias e estética"
+    - "Clínicas (odontologia, fisioterapia, nutrição)"
+    - "Academias e estúdios (pilates, funcional)"
+    - "Lojas de bairro (moda, pet shop, presentes)"
+  company_size: "1-20 funcionários"
+  titles:
+    - "Proprietário"
+    - "Sócio"
+    - "Dono"
+    - "Gerente"
+  geography:
+    - "São Paulo, SP, Brazil"
+  hiring_signals:
+    - "Social media"
+    - "Designer"
+    - "Assistente de marketing"
+
+channels:
+  email:
+    enabled: true
+    provider: "gmail"            # gmail | microsoft | smtp
+    max_daily_sends: 30          # começa baixo; suba depois do aquecimento
+    require_approval: true       # NADA sai sem o seu OK na caixa de saída
+    link_domains: ["lenaristudio.com"]
+    send_to_risky: false
+    max_bounce_rate: 0.05
+    warmup:
+      start_date: ""             # AAAA-MM-DD se o domínio/caixa for novo
+      min_days: 14
+      start_sends: 5
+      daily_increase: 3
+    send_window:
+      start: "09:00"
+      end: "17:00"
+      weekdays_only: true
+      recipient_timezone: false
+    signature:
+      logo: ""
+      width: 120
+      alt: ""
+      link: ""
+      direction: "auto"
+  linkedin:
+    enabled: false
+
+usage:
+  max_daily_claude_percent: 60
+  heartbeat_interval_minutes: 15
+  quiet_hours:
+    start: "21:00"
+    end: "08:00"
+    timezone: "America/Sao_Paulo"
+
+compliance:
+  # Endereço comercial (ou caixa postal) que aparece no rodapé dos emails frios.
+  postal_address: "PREENCHER: endereço comercial da Lenari Studio, São Paulo - SP"
+  # LGPD: identificação clara + forma simples de sair da lista.
+  opt_out_line: "Prefere não receber mais? É só responder \"parar\" que eu tiro seu contato da lista."
+  do_not_contact: []             # clientes atuais, concorrentes, etc. (domínio ou email)
+  precleared:
+    enabled: false               # o Precleared não cobre o Brasil
+
+writer:
+  email_rules: "skills/email_rules.md"
+  sequence_length: 3
