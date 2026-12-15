@@ -9,7 +9,8 @@
     "stills": "tsx scripts/build-assets.ts && tsx scripts/stills.ts",
     "render": "tsx scripts/build-assets.ts && tsx scripts/render-all.ts",
     "transcribe": "python3 scripts/transcribe.py",
-    "referencias": "bash scripts/analisar-referencias.sh"
+    "referencias": "bash scripts/analisar-referencias.sh",
+    "stories": "tsx scripts/render-stories.ts"
   },
   "keywords": [],
   "author": "",

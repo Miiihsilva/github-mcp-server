@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-15",
+  "theme": "3 sinais de que o seu perfil está afastando clientes",
+  "pillar": "erro-comum",
+  "notes": "Tela 4: cole a figurinha de ENQUETE na área tracejada (Sim, tem / Não, tá ok). Tela 5: cole a figurinha de LINK com lenaristudio.com/links.",
+  "frames": [
+    { "type": "cover", "kicker": "Checagem rápida", "title": "Seu perfil está *afastando* clientes?", "sub": "3 sinais que quase todo negócio pequeno tem.", "icon": "eye" },
+    { "type": "tip", "n": 1, "title": "Bio que não diz *o que você vende*", "body": "Quem chega no perfil decide em segundos. Se a bio não fala o que você faz e onde atende, a pessoa sai sem perguntar.", "icon": "user" },
+    { "type": "list", "title": "Mais *2 sinais*", "good": false, "items": ["Último post de semanas atrás: parece que o negócio fechou.", "Nenhum jeito claro de pedir ou agendar: sem link, sem chamada para o direct."] },
+    { "type": "poll", "question": "Seu perfil tem *algum* desses sinais?", "options": ["Sim, tem", "Não, tá ok"] },
+    { "type": "cta", "title": "Quer saber o que *ajustar* no seu?", "action": "Análise gratuita", "sub": "Manda ANÁLISE no direct que a gente olha seu perfil." }
+  ]
+}
