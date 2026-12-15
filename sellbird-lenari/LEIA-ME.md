@@ -21,8 +21,7 @@ Abra `sellbird.local.yaml` e `skills/product_knowledge.md` e troque cada `PREENC
 
 - **seu nome** e o **email que vai enviar** (de preferência uma caixa separada, ex.: `contato@lenaristudio.com`);
 - **preço** (ou "sob proposta");
-- **pacote principal** e **oferta do primeiro email**. Deixei como sugestão a
-  "análise gratuita do perfil", que é o convite dos vídeos. Confirme se é isso mesmo que vocês oferecem;
+- **pacote principal** (a oferta do primeiro email já está definida: análise gratuita do perfil);
 - **link de agendamento** e **quem faz a reunião**;
 - **endereço comercial** (aparece no rodapé dos emails frios).
 

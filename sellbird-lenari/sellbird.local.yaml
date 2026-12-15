@@ -31,7 +31,7 @@ product:
     "não tenho tempo": "É justamente a ideia: a gente cuida do planejamento e da produção, você só aprova."
   offer:
     primary: "Gestão mensal de redes sociais (PREENCHER: confirmar o pacote principal)"
-    entry: "Análise gratuita do perfil do negócio (PREENCHER: confirmar se é essa a oferta do primeiro email)"
+    entry: "Análise gratuita do perfil do negócio"
     goal: "book_call"
     booking_method: "calendar_link"
     booking_url: "PREENCHER: link de agendamento (ex.: Calendly) ou lenaristudio.com/links"
