@@ -1,0 +1,268 @@
+{
+  "name": "Lead do site: planilha + WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "novo-lead",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4bbb5b9e-742c-5cf7-a47a-62f57644f73f",
+      "name": "Receber lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a05a1479-000c-5d15-a9fa-2f1eb27cf11f"
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7ff6d6e-f72e-5f76-bf88-925b3e14c88c",
+              "name": "nome",
+              "value": "={{ ($json.body.nome ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "ad11a075-58f3-582f-a896-d48a1b7979b1",
+              "name": "telefone",
+              "value": "={{ String($json.body.telefone ?? '').replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "f0d9944b-a9ca-582f-95e4-a9c06c1c8300",
+              "name": "origem",
+              "value": "={{ $json.body.origem ?? 'site' }}",
+              "type": "string"
+            },
+            {
+              "id": "12d83189-5e9f-52f0-9cc3-62ce883a6110",
+              "name": "recebido_em",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "106ff31e-d992-547e-a502-2a9b4d08739c",
+      "name": "Organizar dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3ac66969-442d-584f-865b-55949a513304",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "^\\d{10,15}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "07e38984-e676-5f86-81d6-dcdc27f607d2",
+      "name": "Telefone válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "TROCAR_ID_DA_PLANILHA"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "63668305-c10f-5621-8d81-692b8d54ebdb",
+      "name": "Salvar na planilha",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        680,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendTemplate",
+        "phoneNumberId": "TROCAR_ID_DO_NUMERO",
+        "recipientPhoneNumber": "={{ $('Organizar dados').item.json.telefone }}",
+        "template": "boas_vindas|pt_BR",
+        "components": {
+          "component": [
+            {
+              "type": "body",
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "type": "text",
+                    "text": "={{ $('Organizar dados').item.json.nome }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "4dea91d8-6748-5354-9d80-f7d6b5734673",
+      "name": "Enviar WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -120
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7e4b907f-7df7-5f86-9974-4e64684d5344",
+      "name": "Responder sucesso",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, erro: 'telefone inválido' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "3b2fb56c-f78b-51f6-a04d-8777e0c8190e",
+      "name": "Responder erro",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        680,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Receber lead": {
+      "main": [
+        [
+          {
+            "node": "Organizar dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organizar dados": {
+      "main": [
+        [
+          {
+            "node": "Telefone válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telefone válido?": {
+      "main": [
+        [
+          {
+            "node": "Salvar na planilha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salvar na planilha": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Responder sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
